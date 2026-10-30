@@ -3,6 +3,7 @@
  */
 import type { ClientMessage, RoomConfig, RoomView, ServerMessage } from '@chinchiro/rules';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { wsUrl } from './platform';
 
 export type OnlineStatus = 'idle' | 'connecting' | 'open' | 'reconnecting';
 
@@ -14,12 +15,6 @@ interface SavedSeat {
 
 const SEAT_KEY = 'chinchiro-go:seat';
 const NAME_KEY = 'chinchiro-go:name';
-
-function wsUrl(): string {
-  const env = import.meta.env.VITE_WS_URL as string | undefined;
-  if (env) return env;
-  return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
-}
 
 /**
  * 席の鍵。同じタブの再読み込みは sessionStorage から戻る。

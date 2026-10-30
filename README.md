@@ -2,6 +2,8 @@
 
 五面チンチロ（2〜6人）。オンライン対戦と、1台の端末を回して遊ぶ版がある。
 
+iPhone版の準備・実機確認・公開手順は [docs/ios.md](docs/ios.md)。
+
 設計書: https://claude.ai/artifact/6crGxYSSQCns3YHG8bbso1
 
 ## 遊ぶ（同じWi-Fiの仲間と）

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { RoomSettings } from '../components/RoomSettings';
 import { play } from '../lib/sfx';
 import { SEAT_COLORS } from '../lib/util';
+import { canShareInvite, copyInvite, inviteUrl, shareInvite } from '../lib/platform';
 
 interface Props {
   room: RoomView;
@@ -16,11 +17,11 @@ export function Lobby({ room, you, send, onLeave }: Props) {
   const isHost = room.hostId === you;
   const host = room.members.find((m) => m.id === room.hostId);
   const ready = room.members.filter((m) => m.online).length;
-  const link = `${location.origin}/?room=${room.code}`;
+  const link = inviteUrl(room.code);
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(link);
+      await copyInvite(link);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -30,7 +31,7 @@ export function Lobby({ room, you, send, onLeave }: Props) {
   };
   const share = async () => {
     try {
-      await navigator.share({ title: 'チンチロ五', text: `部屋番号 ${room.code} で待っています`, url: link });
+      await shareInvite(room.code);
     } catch {
       // キャンセルや非対応は何もしない
     }
@@ -53,7 +54,7 @@ export function Lobby({ room, you, send, onLeave }: Props) {
           <button type="button" className="btn" onClick={copy}>
             {copied ? 'コピーしました' : 'リンクをコピー'}
           </button>
-          {'share' in navigator && (
+          {canShareInvite() && (
             <button type="button" className="btn" onClick={share}>
               送る
             </button>

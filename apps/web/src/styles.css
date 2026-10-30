@@ -781,6 +781,11 @@ input:focus-visible {
   gap: 10px;
 }
 .sheet-head {
+  position: sticky;
+  top: -16px;
+  z-index: 1;
+  background: var(--ai2);
+  padding: 8px 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -792,6 +797,10 @@ input:focus-visible {
 }
 .tscroll {
   overflow-x: auto;
+}
+.sheet th:nth-child(n + 3),
+.sheet td:nth-child(n + 3) {
+  white-space: nowrap;
 }
 table {
   border-collapse: collapse;

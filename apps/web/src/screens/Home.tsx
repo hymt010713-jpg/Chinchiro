@@ -1,4 +1,8 @@
-import type { GameState } from '@chinchiro/rules';
+import { DEFAULT_CONFIG, type GameState } from '@chinchiro/rules';
+import { useState } from 'react';
+import { RulesSheet } from '../components/RulesSheet';
+import { HapticsSheet } from '../components/HapticsSheet';
+import { Capacitor } from '@capacitor/core';
 import { unlockAudio } from '../lib/sfx';
 
 interface Props {
@@ -9,6 +13,8 @@ interface Props {
 }
 
 export function Home({ resumable, onLocal, onOnline, onResume }: Props) {
+  const [showRules, setShowRules] = useState(false);
+  const [showHaptics, setShowHaptics] = useState(false);
   return (
     <main className="setup">
       <header className="setup-hero">
@@ -43,6 +49,17 @@ export function Home({ resumable, onLocal, onOnline, onResume }: Props) {
           <span>1つの端末を順番に回して遊ぶ</span>
         </button>
       </div>
+
+      <button type="button" className="btn ghost" onClick={() => setShowRules(true)}>
+        遊び方・役表
+      </button>
+      {showRules && (
+        <RulesSheet config={{ ...DEFAULT_CONFIG, shintaki: true, shonben: true }} onClose={() => setShowRules(false)} />
+      )}
+      {Capacitor.isNativePlatform() && (
+        <button type="button" className="btn ghost" onClick={() => setShowHaptics(true)}>振動の設定・お試し</button>
+      )}
+      {showHaptics && <HapticsSheet onClose={() => setShowHaptics(false)} />}
 
       {resumable && (
         <section className="panel resume">
