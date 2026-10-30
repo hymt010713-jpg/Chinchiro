@@ -59,11 +59,6 @@ export function RulesSheet({ config, onClose }: { config: RoomConfig; onClose: (
           </table>
         </div>
         <p className="small sub">順新滝・逆新滝とションベンは、ルーム設定でONにしたときだけ出ます。長押しの長さや端末の振動は、出目に影響しません。</p>
-        <details>
-          <summary>名前による特別ルール</summary>
-          <p className="small">「ひろきちくん」「ひろきち」「新滝」の名前で参加すると、ヒフミの出る確率が通常の半分、逆新滝が3分の1、嵐と四ゾロが1.5倍になります。増減分は通常の「目」で調整します。</p>
-          <p className="small sub">オンライン・1台版ともに適用されます。逆新滝は新滝ルールON時のみ。四ピン・五面など、ほかの役の確率や強さは変わりません。「新瀧」などの別表記は対象外です。</p>
-        </details>
       </div>
     </div>
   );
