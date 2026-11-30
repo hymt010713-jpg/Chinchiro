@@ -1,11 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG, closeBets, createGame, currentRoller, judgeThree, makeRoll, mulberry32, nextRound, rollFor, type RoomConfig } from '../src';
+import { isRetryRoll, rollPresentationMs, LAND_DELAY_MS, rollAnimMs, DEFAULT_CONFIG, closeBets, createGame, currentRoller, judgeThree, makeRoll, mulberry32, nextRound, rollFor, type RoomConfig } from '../src';
 
 const config: RoomConfig = { ...DEFAULT_CONFIG, diceCount: 3, shonben: true };
 const players = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }];
 const fixed = (dice: number[]) => ({ dice, shonben: false, hand: judgeThree(dice) });
 
 describe('3個のチンチロ', () => {
+  it('役なし1・2投目は着地だけ、3投目と他の役は通常の演出時間', () => {
+    for (const attempt of [1,2,3]) {
+      const roll = { ...fixed([1,3,5]), attempt };
+      expect(isRetryRoll(roll)).toBe(attempt < 3);
+      expect(rollPresentationMs(roll)).toBe(attempt < 3 ? LAND_DELAY_MS : rollAnimMs(roll.hand.tier));
+      const win = { ...fixed([1,1,1]), attempt };
+      expect(isRetryRoll(win)).toBe(false);
+      expect(rollPresentationMs(win)).toBe(rollAnimMs(win.hand.tier));
+    }
+  });
+
   it('全216通りを判定し、並べ替えても同じ役・目になる', () => {
     const counts: Record<string, number> = {};
     for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) for (let c = 1; c <= 6; c++) {

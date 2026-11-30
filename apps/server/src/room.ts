@@ -24,7 +24,7 @@ import {
   oyaId,
   placeBet,
   revealMs,
-  rollAnimMs,
+  rollPresentationMs,
   rollFor,
   type ClientMessage,
   type GameState,
@@ -325,8 +325,7 @@ export class Room {
     this.holding = null;
     const next = rollFor(this.game!, id, this.rng);
     this.game = next;
-    const tier = next.rolls[id]!.hand.tier;
-    this.lockUntil = Date.now() + rollAnimMs(tier);
+    this.lockUntil = Date.now() + rollPresentationMs(next.rolls[id]!);
     if (next.phase === 'settled') {
       this.lockUntil += revealMs(next.order.length);
       this.deadline = this.lockUntil + NEXT_ROUND_MS;

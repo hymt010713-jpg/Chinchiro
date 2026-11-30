@@ -2,7 +2,7 @@
  * オンライン対戦の通信の型と、サーバーと画面で共有する時間。
  * 演出の長さをサーバーも知っているので、演出中に次の人が振れてしまうことがない。
  */
-import type { GameState, OyaDraw, RoomConfig } from './game';
+import type { GameState, OyaDraw, RoomConfig, Roll } from './game';
 import type { Tier } from './hands';
 
 /** 賽が丼に落ちるまで */
@@ -32,6 +32,14 @@ export const BOT_ROLL_MS = 1_500;
 /** 1回の投擲の演出にかかる時間 */
 export function rollAnimMs(tier: Tier): number {
   return LAND_DELAY_MS + HOLD_AFTER_LAND_MS[tier];
+}
+
+/** 役なし1・2投目は確定演出を省き、そのまま振り直す。 */
+export function isRetryRoll(roll: Roll): boolean {
+  return roll.hand.key === 'none' && (roll.attempt ?? 3) < 3;
+}
+export function rollPresentationMs(roll: Roll): number {
+  return isRetryRoll(roll) ? LAND_DELAY_MS : rollAnimMs(roll.hand.tier);
 }
 
 /** 精算の演出にかかる時間（子の人数ぶん＋親） */

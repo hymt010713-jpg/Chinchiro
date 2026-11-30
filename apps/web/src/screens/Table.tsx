@@ -8,7 +8,8 @@ import {
   REVEAL_STEP_MS,
   currentRoller,
   oyaId,
-  rollAnimMs,
+  rollPresentationMs,
+  isRetryRoll,
   type GameState,
   type Roll,
   type Hand,
@@ -151,12 +152,12 @@ export function Table({ game, controls, onExit, exitLabel, badge }: Props) {
     vibrateHand(hand);
   };
 
-  const finishAnim = () => {
+  const finishAnim = (quiet = false) => {
     animating.current = false;
     setBusy(false);
     const g = gameRef.current;
     const who = currentRoller(g);
-    if (who && queue.current.length === 0 && (me === null || me === who)) play('turn');
+    if (!quiet && who && queue.current.length === 0 && (me === null || me === who)) play('turn');
     pump();
   };
 
@@ -191,14 +192,16 @@ export function Table({ game, controls, onExit, exitLabel, badge }: Props) {
     play('throwLand');
     later(LAND_DELAY_MS, () => {
       setAnim({ mode: 'landed', roll, throwId });
-      playHand(roll.hand);
-      effects(roll.hand);
+      if (!isRetryRoll(roll)) {
+        playHand(roll.hand);
+        effects(roll.hand);
+      }
     });
-    later(rollAnimMs(roll.hand.tier), () => {
+    later(rollPresentationMs(roll), () => {
       setHidden((h) => h.filter((x) => x !== id));
       const now = gameRef.current;
       if (now.round === round && now.phase === 'settled' && id === oyaId(now)) startReveal(now);
-      else finishAnim();
+      else finishAnim(isRetryRoll(roll));
     });
   };
 
@@ -439,12 +442,12 @@ export function Table({ game, controls, onExit, exitLabel, badge }: Props) {
             count={game.config.diceCount ?? 5}
             mode={bowlMode}
             dice={anim.roll?.dice ?? []}
-            hand={anim.roll?.hand ?? null}
+            hand={anim.roll && !isRetryRoll(anim.roll) ? anim.roll.hand : null}
             shonben={anim.roll?.shonben ?? false}
             throwId={anim.throwId}
             caption={caption}
           />
-          {bowlMode === 'landed' && anim.roll && (
+          {bowlMode === 'landed' && anim.roll && !isRetryRoll(anim.roll) && (
             <HandReveal key={anim.throwId} hand={anim.roll.hand} />
           )}
         </section>
