@@ -1,5 +1,5 @@
 export const legalVersion = '2026-12-01';
-export const operatorName = ''; // 公開名の回答を待って設定
+export const operatorName = 'どぱちんゲームズ';
 export const contactEmail = 'gredzens67@gmail.com';
 export const terms: [string, string][] = [
 ['第1条　本サービスについて', 'ドパチンは、サイコロの出目とゲーム内の点数を競う無料の娯楽用ゲームです。点数は対局の成績を示すもので、金銭的価値を持ちません。購入、換金、払戻し、商品・賞品との交換はできません。運営者が勝敗に応じて金銭や賞品を提供することもありません。'],

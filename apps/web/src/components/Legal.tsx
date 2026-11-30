@@ -18,7 +18,7 @@ function LegalSheet({ page, onClose }: { page: Page; onClose: () => void }) {
       <div className="sheet-head"><h2>{title}</h2><button className="btn ghost" onClick={onClose}>閉じる</button></div>
       {page !== 'contact' && <><p>ドパチン／適用日：{legalVersion}</p>{(page === 'terms' ? terms : privacy).map(([h,p]) => <section key={h}><h3>{h}</h3><p>{p}</p></section>)}</>}
       <h3>運営者・問い合わせ先</h3>
-      <p>{operatorName || '運営者名は公開前に設定します（草案）'}</p>
+      <p>{operatorName}</p>
       <a href={'mailto:' + contactEmail + '?subject=' + encodeURIComponent('ドパチン：問い合わせ・違反報告')}>{contactEmail}</a>
       {page === 'contact' && <p>違反の報告には、部屋番号、発生日時、状況を記載してください。添付する画像には、他人の個人情報や再接続用の鍵を含めないでください。受信後、内容を確認して必要な対応を行います。</p>}
       {page === 'privacy' && <p><a href="https://render.com/privacy" target="_blank" rel="noreferrer">Renderのプライバシーポリシー</a> ／ <a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noreferrer">Googleのプライバシーポリシー</a></p>}
