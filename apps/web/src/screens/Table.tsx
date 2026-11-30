@@ -447,6 +447,7 @@ export function Table({ game, controls, onExit, exitLabel, badge }: Props) {
             throwId={anim.throwId}
             caption={caption}
           />
+          <p className="fair-play-note">お金は賭けず、ゲームを楽しもう。</p>
           {bowlMode === 'landed' && anim.roll && !isRetryRoll(anim.roll) && (
             <HandReveal key={anim.throwId} hand={anim.roll.hand} />
           )}
