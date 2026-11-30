@@ -6,14 +6,15 @@ import { play, unlockAudio } from '../lib/sfx';
 
 interface Props {
   online: Online;
+  initialCount: 3 | 5;
   initialCode: string;
   onBack: () => void;
 }
 
-export function OnlineEntry({ online, initialCode, onBack }: Props) {
+export function OnlineEntry({ online, initialCount, initialCode, onBack }: Props) {
   const [name, setName] = useState(loadName);
   const [code, setCode] = useState(initialCode);
-  const [config, setConfig] = useState<RoomConfig>(DEFAULT_CONFIG);
+  const [config, setConfig] = useState<RoomConfig>({ ...DEFAULT_CONFIG, diceCount: initialCount, shonben: true });
   const [tried, setTried] = useState(false);
 
   const busy = online.status === 'connecting' || online.status === 'reconnecting';

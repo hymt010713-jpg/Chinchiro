@@ -6,6 +6,7 @@
  */
 
 export type HandKey =
+  | 'none'
   | 'gopin'
   | 'gozoro'
   | 'yonpin'
@@ -49,6 +50,7 @@ export interface JudgeOptions {
 type Base = Pick<Hand, 'key' | 'rank' | 'win' | 'lose' | 'tier'> & { name: string };
 
 export const HANDS: Record<HandKey, Base> = {
+  none: { key: 'none', name: '役なし', rank: 0.5, win: 1, lose: 1, tier: 'make' },
   gopin: { key: 'gopin', name: '五ピン', rank: 15, win: 15, lose: 1, tier: 'kiwami' },
   gozoro: { key: 'gozoro', name: '五ゾロ', rank: 10, win: 10, lose: 1, tier: 'kiwami' },
   yonpin: { key: 'yonpin', name: '四ピン', rank: 8, win: 8, lose: 1, tier: 'kiwami' },
@@ -140,4 +142,26 @@ export function judge(dice: readonly number[], opts: JudgeOptions): Hand {
     }
   }
   throw new Error(`判定できない出目: ${dice.join('')}`);
+}
+
+/** 3個版。役なしの場合だけ、ゲーム進行側で最大3投まで振り直す。 */
+export function judgeThree(dice: readonly number[]): Hand {
+  if (dice.length !== 3 || dice.some(v => !Number.isInteger(v) || v < 1 || v > 6)) {
+    throw new RangeError('出目は1〜6を3個');
+  }
+  const sorted = [...dice].sort();
+  const all = [0, 1, 2];
+  if (sorted[0] === sorted[2]) {
+    const hand = make(sorted[0] === 1 ? 'pinzoro' : 'arashi', all, '3個とも同じ目', sorted[0]);
+    if (hand.key === 'pinzoro') hand.tier = 'kiwami';
+    else { hand.label = 'ゾロ目'; hand.tier = 'dai'; }
+    return hand;
+  }
+  if (sorted.join('') === '456') return { ...make('shigoro', all, '4・5・6'), tier: 'chu' };
+  if (sorted.join('') === '123') return make('hifumi', all, '1・2・3');
+  for (let i = 0; i < 3; i++) {
+    const rest = all.filter(j => j !== i);
+    if (dice[rest[0]!] === dice[rest[1]!]) return make('me', all, 'ペア以外の1個が目', dice[i]);
+  }
+  return make('none', [], '3投までに役が出なければ役なし');
 }

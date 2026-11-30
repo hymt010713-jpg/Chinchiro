@@ -4,12 +4,14 @@
  *
  * betting → koRoll（子が時計回りに1回ずつ）→ oyaRoll（親が最後）→ settled → 次の局 or gameOver
  */
-import { judge, shonbenHand, type Hand } from './hands';
+import { judgeThree, judge, shonbenHand, type Hand } from './hands';
 import { rollDiceForName } from './named-roll';
 import { rollDie, type Rng } from './rng';
 import { settle } from './settle';
 
 export interface RoomConfig {
+  /** 未指定は既存の5個版 */
+  diceCount?: 3 | 5;
   /** 新滝ルール */
   shintaki: boolean;
   /** ションベン（ONのとき投擲ごとに shonbenRate の確率で起きる） */
@@ -43,6 +45,7 @@ export interface Player {
 }
 
 export interface Roll {
+  attempt?: number;
   dice: number[];
   shonben: boolean;
   hand: Hand;
@@ -152,7 +155,11 @@ export function closeBets(s: GameState): GameState {
 }
 
 export function makeRoll(config: RoomConfig, rng: Rng, playerName?: string): Roll {
-  const shonben = config.shonben && rng() < SHONBEN_RATE;
+  const shonben = (config.diceCount !== undefined || config.shonben) && rng() < SHONBEN_RATE;
+  if (config.diceCount === 3) {
+    const dice = Array.from({ length: 3 }, () => rollDie(rng));
+    return { dice, shonben, hand: shonben ? shonbenHand() : judgeThree(dice) };
+  }
   const dice = rollDiceForName(shonben ? undefined : playerName, config.shintaki, rng);
   const hand = shonben ? shonbenHand() : judge(dice, { shintaki: config.shintaki });
   return { dice, shonben, hand };
@@ -163,8 +170,11 @@ export function rollFor(s: GameState, playerId: string, rng: Rng, fixed?: Roll):
   const roller = currentRoller(s);
   if (roller === null) throw new GameError('振る場面ではない');
   if (roller !== playerId) throw new GameError('あなたの番ではない');
-  const roll = fixed ?? makeRoll(s.config, rng, s.players.find((p) => p.id === playerId)!.name);
+  const result = fixed ?? makeRoll(s.config, rng, s.players.find((p) => p.id === playerId)!.name);
+  const roll = { ...result, attempt: (s.rolls[playerId]?.attempt ?? 0) + 1 };
   const rolls = { ...s.rolls, [playerId]: roll };
+
+  if (s.config.diceCount === 3 && roll.hand.key === 'none' && roll.attempt < 3) return { ...s, rolls };
 
   if (s.phase === 'koRoll') {
     const turn = s.turn + 1;

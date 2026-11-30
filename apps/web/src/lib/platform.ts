@@ -24,7 +24,7 @@ export async function copyInvite(url: string): Promise<void> {
 export const canShareInvite = () => Capacitor.isNativePlatform() || typeof navigator.share === 'function';
 
 export async function shareInvite(code: string): Promise<void> {
-  const data = { title: 'チンチロ五', text: `部屋番号 ${code} で待っています`, url: inviteUrl(code) };
+  const data = { title: 'ドパチン', text: `部屋番号 ${code} で待っています`, url: inviteUrl(code) };
   if (Capacitor.isNativePlatform()) await Share.share(data);
   else await navigator.share(data);
 }

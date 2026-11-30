@@ -1,3 +1,4 @@
+import { handEffect, isBlackoutPin, BLACKOUT_MS } from './handEffect';
 import type { Hand } from '@chinchiro/rules';
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
@@ -62,10 +63,17 @@ export function vibrate(pattern: number | number[]) {
 }
 
 export function vibrateHand(hand: Hand) {
-  if (hand.key === 'gopin' || hand.key === 'gozoro') {
+  if (isBlackoutPin(hand)) {
+    vibrate([12, BLACKOUT_MS - 12, 100, 70, 100, 70, 180, 110, 300]);
+    return;
+  }
+  const key = handEffect(hand);
+  if (key === 'gopin' || key === 'gozoro') {
     vibrate([100, 70, 100, 70, 180, 110, 300]);
-  } else if (hand.key === 'yonpin' || hand.key === 'yonzoro') {
+  } else if (key === 'yonpin' || key === 'yonzoro') {
     vibrate([70, 50, 70, 50, 140]);
-  } else if (hand.tier === 'dai') vibrate([20, 40, 60]);
+  } else if (key === 'shigoro') vibrate([20, 180, 35, 165, 60]);
+  else if (key === 'arashi') vibrate([35, 125, 45, 75, 60, 40, 90]);
+  else if (hand.tier === 'dai') vibrate([20, 40, 60]);
   else vibrate(12);
 }

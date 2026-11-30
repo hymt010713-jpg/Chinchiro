@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { judge } from '@chinchiro/rules';
+import { judge, judgeThree } from '@chinchiro/rules';
 
 const vibration = vi.fn(() => true);
 let storage: Map<string, string>;
@@ -18,6 +18,23 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('振動', () => {
+  it.each([
+    [[2,2,2], [70,50,70,50,140]],
+    [[4,5,6], [35,125,45,75,60,40,90]],
+    [[1,1,1], [12,638,100,70,100,70,180,110,300]],
+  ])('3個版は指定の格と暗転のタイミングで振動する：%j', async (dice, pattern) => {
+    const { vibrateHand } = await import('../src/lib/haptics');
+    vibrateHand(judgeThree(dice));
+    expect(vibration).toHaveBeenCalledWith(pattern);
+  });
+  it.each([
+    ['44562', [20, 180, 35, 165, 60]],
+    ['22245', [35, 125, 45, 75, 60, 40, 90]],
+  ] as const)('シゴロと嵐に固有の振動を使う：%s', async (dice, pattern) => {
+    const { vibrateHand } = await import('../src/lib/haptics');
+    vibrateHand(judge([...dice].map(Number), { shintaki: false }));
+    expect(vibration).toHaveBeenCalledWith(pattern);
+  });
   it.each(['22223', '11112'])('四面の確定時に連続振動する：%s', async (dice) => {
     const { vibrateHand } = await import('../src/lib/haptics');
     vibrateHand(judge([...dice].map(Number), { shintaki: false }));

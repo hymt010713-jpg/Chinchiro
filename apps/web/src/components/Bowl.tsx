@@ -6,6 +6,7 @@ import { DieFace } from './Die';
 export type BowlMode = 'empty' | 'holding' | 'throwing' | 'landed';
 
 interface Props {
+  count?: 3 | 5;
   mode: BowlMode;
   dice: number[];
   hand: Hand | null;
@@ -49,7 +50,7 @@ const HAND_POS: Pos[] = [
 
 const randFaces = () => Array.from({ length: 5 }, () => 1 + Math.floor(Math.random() * 6));
 
-export function Bowl({ mode, dice, hand, shonben, throwId, caption }: Props) {
+export function Bowl({ mode, dice, hand, shonben, throwId, caption, count = 5 }: Props) {
   const gid = useId().replace(/:/g, '');
   const final = useMemo(() => (shonben ? outside() : scatter()), [throwId, shonben]);
   const [placed, setPlaced] = useState(true);
@@ -108,7 +109,7 @@ export function Bowl({ mode, dice, hand, shonben, throwId, caption }: Props) {
         <circle cx="200" cy="200" r="169" fill={`url(#in${gid})`} />
         <circle cx="200" cy="208" r="52" fill="none" stroke="#35568A" strokeOpacity=".28" strokeWidth="3" />
         <text x="200" y="228" textAnchor="middle" fontSize="56" fill="#35568A" fillOpacity=".28" fontFamily="Yuji Syuku, serif">
-          五
+          {count === 3 ? '三' : '五'}
         </text>
       </svg>
 
@@ -122,7 +123,7 @@ export function Bowl({ mode, dice, hand, shonben, throwId, caption }: Props) {
       )}
 
       {showDice &&
-        positions.map(([x, y, r], i) => {
+        positions.slice(0, count).map(([x, y, r], i) => {
           const cls = ['die'];
           if (mode === 'holding') cls.push('in-hand');
           if (used) cls.push(used.includes(i) ? 'used' : 'dim');

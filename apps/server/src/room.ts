@@ -56,8 +56,9 @@ export function sanitizeConfig(c: Partial<RoomConfig> | undefined): RoomConfig {
   const raw = Math.round(Number(c?.laps));
   const laps = Number.isFinite(raw) ? Math.min(MAX_LAPS, Math.max(MIN_LAPS, raw)) : DEFAULT_CONFIG.laps;
   return {
-    shintaki: c?.shintaki === true,
-    shonben: c?.shonben === true,
+    ...(c?.diceCount === 3 || c?.diceCount === 5 ? { diceCount: c.diceCount } : {}),
+    shintaki: c?.diceCount !== 3 && c?.shintaki === true,
+    shonben: c?.diceCount === 3 || c?.diceCount === 5 || c?.shonben === true,
     laps,
     unitPoints: 100,
     maxBet: 5,

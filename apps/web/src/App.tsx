@@ -73,8 +73,8 @@ export function App() {
       return (
         <Home
           resumable={loadGame()}
-          onLocal={() => setScreen('setup')}
-          onOnline={() => setScreen('online')}
+          onLocal={(diceCount) => { setConfig({ ...DEFAULT_CONFIG, diceCount, shonben: true }); setScreen('setup'); }}
+          onOnline={(diceCount) => { setConfig({ ...DEFAULT_CONFIG, diceCount, shonben: true }); setScreen('online'); }}
           onResume={(g) => {
             setPlayers(g.players);
             setConfig(g.config);
@@ -112,6 +112,6 @@ export function App() {
     case 'result':
       return <Result game={game!} onRematch={() => setScreen('draw')} onSetup={() => setScreen('setup')} />;
     case 'online':
-      return <Online initialCode={inviteCode} onExit={() => setScreen('home')} />;
+      return <Online initialCount={config.diceCount ?? 3} initialCode={inviteCode} onExit={() => setScreen('home')} />;
   }
 }

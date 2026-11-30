@@ -2,6 +2,7 @@
  * 効果音（Web Audio で合成する試作音）。
  * 本番では同じ名前のまま収録素材に差し替える想定。
  */
+import { handEffect, isBlackoutPin, BLACKOUT_MS } from './handEffect';
 import type { Hand, HandKey } from '@chinchiro/rules';
 
 let ctx: AudioContext | null = null;
@@ -203,8 +204,8 @@ const SOUNDS = {
     MIYAKO.forEach((f, i) => koto(t + 1 + i * 0.06, f, 0.14));
     for (let i = 0; i < 14; i++) bell(t + 1.2 + rnd(0, 1.4), rnd(2500, 4500), 0.5, 0.04);
   },
-  fiveOfAKind() {
-    const t = now();
+  fiveOfAKind(delay = 0) {
+    const t = now() + delay;
     // 五つの打音から、銅鑼と上昇する琴の和音へ。
     for (let i = 0; i < 5; i++) {
       taiko(t + i * 0.11, 0.35 + i * 0.1);
@@ -289,6 +290,7 @@ export function play(name: SoundName) {
 }
 
 const STINGER: Record<HandKey, SoundName> = {
+  none: 'me',
   gopin: 'fiveOfAKind',
   gozoro: 'fiveOfAKind',
   yonpin: 'kiwami',
@@ -304,5 +306,13 @@ const STINGER: Record<HandKey, SoundName> = {
 };
 
 export function playHand(h: Hand) {
-  play(STINGER[h.key]);
+  if (isBlackoutPin(h)) {
+    if (muted) return;
+    try {
+      tone(now(), 1000, { glide: 65, d: 0.07, g: 0.22 });
+      SOUNDS.fiveOfAKind(BLACKOUT_MS / 1000);
+    } catch { /* 音が出せなくても演出は続く */ }
+    return;
+  }
+  play(STINGER[handEffect(h)]);
 }

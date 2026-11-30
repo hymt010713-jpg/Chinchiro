@@ -220,7 +220,7 @@ export function Table({ game, controls, onExit, exitLabel, badge }: Props) {
       if (game.phase === 'betting') play('turn');
       return;
     }
-    const fresh = Object.keys(game.rolls).filter((id) => !prev.rolls[id]);
+    const fresh = Object.keys(game.rolls).filter((id) => !prev.rolls[id] || (game.rolls[id]?.attempt ?? 1) !== (prev.rolls[id]?.attempt ?? 1));
     if (fresh.length === 0) return;
     setHidden((h) => [...h, ...fresh]);
     queue.current.push(...fresh);
@@ -436,6 +436,7 @@ export function Table({ game, controls, onExit, exitLabel, badge }: Props) {
 
         <section className="felt" ref={feltRef}>
           <Bowl
+            count={game.config.diceCount ?? 5}
             mode={bowlMode}
             dice={anim.roll?.dice ?? []}
             hand={anim.roll?.hand ?? null}
@@ -515,6 +516,13 @@ export function Table({ game, controls, onExit, exitLabel, badge }: Props) {
                 </>
               )}
             </p>
+            {game.config.diceCount === 3 && !busy && (
+              <p className="retry-note" role="status">
+                {game.rolls[roller]?.hand.key === 'none'
+                  ? `役なし。あと${3 - (game.rolls[roller]?.attempt ?? 0)}投！`
+                  : '3個で勝負。役なしなら最大3投まで。'}
+              </p>
+            )}
             {canControl(roller) && (
               <>
                 <button

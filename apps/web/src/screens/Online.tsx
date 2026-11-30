@@ -7,12 +7,13 @@ import { Result } from './Result';
 import { Table, type TableControls } from './Table';
 
 interface Props {
+  initialCount: 3 | 5;
   initialCode: string;
   onExit: () => void;
 }
 
 /** オンライン版。部屋の場面に応じて画面を切り替える */
-export function Online({ initialCode, onExit }: Props) {
+export function Online({ initialCount, initialCode, onExit }: Props) {
   const online = useOnline();
   const { room, you, send } = online;
 
@@ -54,6 +55,7 @@ export function Online({ initialCode, onExit }: Props) {
     return (
       <OnlineEntry
         online={online}
+        initialCount={initialCount}
         initialCode={initialCode}
         onBack={() => {
           online.leave();

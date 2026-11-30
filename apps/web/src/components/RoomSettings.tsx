@@ -12,6 +12,9 @@ export function RoomSettings({ config, players, onChange }: Props) {
   const ro = !onChange;
   return (
     <div className="settings">
+      <p className="edition-label">{config.diceCount === 3 ? '通常のチンチロ · サイコロ3個' : '五面チンチロ · サイコロ5個'}</p>
+      {config.diceCount === 3 && <p className="small sub">役なしは最大3投。ピンゾロ5倍・ゾロ目3倍・シゴロ2倍。</p>}
+      {config.diceCount !== 3 && <>
       <label className={`switch ${ro ? 'ro' : ''}`}>
         <input
           id="cfg-shintaki"
@@ -25,7 +28,8 @@ export function RoomSettings({ config, players, onChange }: Props) {
           <small>23456＝順新滝（5倍）、12345＝逆新滝（5倍払い）</small>
         </span>
       </label>
-      <label className={`switch ${ro ? 'ro' : ''}`}>
+      </>}
+      {config.diceCount ? <p className="small sub">ションベンは毎投1％。出たら振り直しなしで確定します。</p> : <label className={`switch ${ro ? 'ro' : ''}`}>
         <input
           id="cfg-shonben"
           type="checkbox"
@@ -37,7 +41,7 @@ export function RoomSettings({ config, players, onChange }: Props) {
           <b>ションベン</b>
           <small>投げるたびに1%で賽が丼の外へ。最弱・1倍払い</small>
         </span>
-      </label>
+      </label>}
       <div className="laps">
         <div className="laps-row">
           <span className="laps-label">

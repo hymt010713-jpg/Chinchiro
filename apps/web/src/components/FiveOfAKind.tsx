@@ -16,7 +16,7 @@ export function FiveOfAKind({ hand }: { hand: Hand }) {
         } as CSSProperties} />
       ))}
       <div className="five-title">
-        <span>五つ、揃った。</span>
+        <span>{hand.key === 'pinzoro' ? '三つの一、揃った。' : '五つ、揃った。'}</span>
         <strong>{hand.label}</strong>
         <small>勝てば {hand.win} 倍</small>
       </div>

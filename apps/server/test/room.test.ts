@@ -257,3 +257,38 @@ describe('対局', () => {
     expect(room.stage).toBe('drawing');
   });
 });
+
+describe('3個版のオンライン進行', () => {
+  it('設定を全員に配信し、役なしの3投と演出ロックを守る', () => {
+    const seeded = mulberry32(41);
+    let rolling = false;
+    let index = 0;
+    const rng = () => rolling ? [0.5, 0, 0.34, 0.67][index++ % 4]! : seeded();
+    const room = new Room('TRIO', { ...DEFAULT_CONFIG, diceCount: 3, shonben: false, shintaki: true }, rng);
+    const a = room.addMember('A', new FakeConn());
+    const b = room.addMember('B', new FakeConn());
+    expect(room.view().config).toMatchObject({ diceCount: 3, shonben: true, shintaki: false });
+    room.handle(a.id, { t: 'start' });
+    untilBetting(room);
+    rolling = true;
+    const child = room.game!.order[0]!;
+    room.handle(child, { t: 'betDone' });
+    const who = currentRoller(room.game!)!;
+    room.handle(who, { t: 'roll' });
+    expect(room.game!.rolls[who]!.dice).toEqual([1,3,5]);
+    expect(currentRoller(room.game!)).toBe(who);
+    expect(() => room.handle(who, { t: 'roll' })).toThrow('演出');
+    tick(2200);
+    room.handle(who, { t: 'roll' });
+    expect(room.view().game!.rolls[who]!.attempt).toBe(2);
+    tick(2200);
+    room.handle(who, { t: 'roll' });
+    expect(currentRoller(room.game!)).not.toBe(who);
+    expect(room.game!.rolls[who]!.attempt).toBe(3);
+    for (let i = 0; i < 300 && room.stage !== 'finished'; i++) tick(20_000);
+    expect(room.stage).toBe('finished');
+    expect(room.game!.history).toHaveLength(6);
+    expect(Object.values(room.game!.scores).reduce((a,b) => a+b,0)).toBe(0);
+    room.dispose();
+  });
+});
