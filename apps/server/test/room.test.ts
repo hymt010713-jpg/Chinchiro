@@ -298,3 +298,19 @@ describe('3個版のオンライン進行', () => {
     room.dispose();
   });
 });
+
+describe('運営による部屋停止', () => {
+  it('全員へ停止を通知し、入室・再接続・操作と自動進行を止める', () => {
+    const { room, ids, tokens } = setup(2);
+    const send = vi.fn();
+    room.addMember('確認', { send });
+    room.handle(ids[0]!, { t: 'start' });
+    room.suspend();
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ t: 'error', fatal: true }));
+    expect(() => room.addMember('別の人', { send })).toThrow('停止');
+    expect(() => room.reconnect(ids[0]!, tokens[0]!, { send })).toThrow('停止');
+    expect(() => room.handle(ids[0]!, { t: 'roll' })).toThrow('停止');
+    tick(60000);
+    expect(room.game).toBeNull();
+  });
+});

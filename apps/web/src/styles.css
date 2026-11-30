@@ -1474,3 +1474,12 @@ td.yk {
   line-height: 1.6;
   text-align: center;
 }
+
+.legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 10px 12px; }
+.legal-links > button { font-size: 12px; }
+.legal-sheet { text-align: left; }
+.legal-sheet p { white-space: pre-line; line-height: 1.8; overflow-wrap: anywhere; }
+.legal-sheet h3 { margin-top: 24px; font-size: 16px; }
+.legal-sheet a { color: #acd3e8; overflow-wrap: anywhere; }
+.consent-check { display: flex; align-items: flex-start; gap: 10px; line-height: 1.7; margin: 18px 0; text-align: left; }
+.consent-check input { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 4px; }

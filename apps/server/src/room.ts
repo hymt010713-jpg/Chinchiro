@@ -86,6 +86,7 @@ export class Room {
   holding: string | null = null;
 
   private members: Member[] = [];
+  private suspended = false;
   private seq = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
   /** この時刻までは演出中なので次の投擲を受け付けない */
@@ -103,6 +104,7 @@ export class Room {
   // ---------- 入退室 ----------
 
   addMember(rawName: string, conn: Conn): Member {
+    if (this.suspended) throw new GameError('運営によりこの部屋は停止されています');
     if (this.stage !== 'lobby') throw new GameError('対局中の部屋には入れません');
     if (this.members.length >= MAX_PLAYERS) throw new GameError(`満席です（${MAX_PLAYERS}人まで）`);
     const name = cleanName(rawName);
@@ -118,6 +120,7 @@ export class Room {
   }
 
   reconnect(id: string, token: string, conn: Conn): Member {
+    if (this.suspended) throw new GameError('運営によりこの部屋は停止されています');
     const m = this.members.find((x) => x.id === id && x.token === token);
     if (!m) throw new GameError('部屋に戻れませんでした');
     m.conn = conn;
@@ -195,6 +198,14 @@ export class Room {
     return this.members.some((m) => m.conn);
   }
 
+  suspend() {
+    this.suspended = true;
+    this.clearTimer();
+    for (const m of this.members) {
+      m.conn?.send({ t: 'error', message: '利用規約に基づき、運営によりこの部屋を停止しました。お問い合わせはホームの窓口へご連絡ください。', fatal: true });
+    }
+  }
+
   dispose() {
     this.clearTimer();
   }
@@ -202,6 +213,7 @@ export class Room {
   // ---------- 操作 ----------
 
   handle(id: string, msg: ClientMessage) {
+    if (this.suspended) throw new GameError('運営によりこの部屋は停止されています');
     const isHost = id === this.hostId;
     switch (msg.t) {
       case 'config':

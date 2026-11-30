@@ -13,6 +13,7 @@ interface Props {
 
 /** 1台版の設定 */
 export function Setup({ initialNames, initialConfig, onStart, onBack }: Props) {
+  const [allAgreed, setAllAgreed] = useState(false);
   const [names, setNames] = useState<string[]>(initialNames);
   const [config, setConfig] = useState<RoomConfig>(initialConfig);
 
@@ -80,7 +81,8 @@ export function Setup({ initialNames, initialConfig, onStart, onBack }: Props) {
         <RoomSettings config={config} players={names.length} onChange={setConfig} />
       </section>
 
-      <button type="button" className="btn primary big" onClick={start} disabled={dupes.size > 0}>
+      <label className="consent-check"><input type="checkbox" checked={allAgreed} onChange={e => setAllAgreed(e.target.checked)} />参加者全員が利用規約に同意し、金銭・物品を賭けずに遊びます。</label>
+      <button type="button" className="btn primary big" onClick={start} disabled={dupes.size > 0 || !allAgreed}>
         親を決める
       </button>
     </main>

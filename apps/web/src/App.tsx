@@ -21,11 +21,18 @@ import { Result } from './screens/Result';
 import { Setup } from './screens/Setup';
 import { Table, type TableControls } from './screens/Table';
 
+import { Consent, LegalLinks } from './components/Legal';
+
 type Screen = 'home' | 'setup' | 'draw' | 'table' | 'result' | 'online';
 
 const inviteCode = new URLSearchParams(location.search).get('room')?.toUpperCase() ?? '';
 
 export function App() {
+  return <><GameApp /><LegalLinks /></>;
+}
+
+function GameApp() {
+  const [accepted, setAccepted] = useState(false);
   // 招待リンクで開いたか、前回の席が残っていればオンライン画面から始める
   const [screen, setScreen] = useState<Screen>(inviteCode || loadSeat() ? 'online' : 'home');
   const [players, setPlayers] = useState<Player[]>(
@@ -67,6 +74,8 @@ export function App() {
       },
     };
   }, [game]);
+
+  if (screen !== 'home' && !accepted) return <Consent onAccept={() => setAccepted(true)} onBack={() => setScreen('home')} />;
 
   switch (screen) {
     case 'home':

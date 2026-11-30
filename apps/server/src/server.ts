@@ -5,7 +5,7 @@
  * - それ以外 apps/web のビルド結果を配信（同じURLで遊べる）
  */
 import { randomInt } from 'node:crypto';
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
@@ -38,11 +38,29 @@ const serverRng: Rng = () => randomInt(0, 2 ** 32) / 2 ** 32;
 
 const rooms = new Map<string, Room>();
 const emptySince = new Map<string, number>();
+// 管理者専用のサーバー設定。公開HTTP管理APIは設けない。
+const blockedCodes = new Set((process.env.BLOCKED_ROOM_CODES ?? '').toUpperCase().split(/[ ,\n]+/).filter(Boolean));
+function refreshModeration() {
+  const file = process.env.MODERATION_FILE;
+  if (file && existsSync(file)) {
+    try {
+      const values: unknown = JSON.parse(readFileSync(file, 'utf8'));
+      if (Array.isArray(values)) for (const value of values) {
+        if (typeof value === 'string' && /^[A-Z0-9]{4}$/.test(value)) blockedCodes.add(value);
+      }
+    } catch { console.warn('[moderation] 停止リストを読み込めませんでした'); }
+  }
+  for (const code of blockedCodes) {
+    const room = rooms.get(code);
+    if (room) { room.suspend(); room.dispose(); rooms.delete(code); emptySince.delete(code); }
+  }
+}
+refreshModeration();
 
 function newCode(): string {
   for (;;) {
     const code = Array.from({ length: 4 }, () => ROOM_CODE_CHARS[randomInt(ROOM_CODE_CHARS.length)]).join('');
-    if (!rooms.has(code)) return code;
+    if (!rooms.has(code) && !blockedCodes.has(code)) return code;
   }
 }
 
@@ -140,6 +158,7 @@ wss.on('connection', (ws: WebSocket) => {
   };
 
   ws.on('message', (data) => {
+    refreshModeration();
     const now = Date.now();
     if (now - windowStart > RATE_WINDOW_MS) {
       windowStart = now;
@@ -228,6 +247,7 @@ wss.on('connection', (ws: WebSocket) => {
 
 // 応答のない接続を切り、空き部屋を片付ける
 setInterval(() => {
+  refreshModeration();
   for (const ws of wss.clients) {
     if (!alive.has(ws)) {
       ws.terminate();
